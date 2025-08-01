@@ -1,0 +1,208 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: 'Helvetica Neue', 'Arial', '微軟正黑體', sans-serif;
+}
+
+.video-background {
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; 
+    overflow: hidden; 
+}
+
+.video-background video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.content {
+    /* 使用 Flexbox 來完美置中內容 */
+    display: flex;
+    justify-content: center; /* 水平置中 */
+    align-items: center;    /* 垂直置中 */
+    height: 100vh; /* 容器高度等於視窗高度 */
+    color: white; /* 標題文字顏色 */
+    text-align: center;
+}
+
+.content h1 {
+    font-size: 4rem; 
+    font-weight: bold;
+    color: black; 
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+@media (max-width: 768px) {
+    .content h1 {
+        font-size: 2.5rem;
+    }
+}
+
+/* ===== 新增的按鈕樣式 ===== */
+
+/* 按鈕的容器，用來定位 */
+.controls {
+    position: fixed; /* 固定在畫面上，不隨滾動條移動 */
+    bottom: 30px;    /* 距離底部 30px */
+    right: 30px;     /* 距離右側 30px */
+    z-index: 10;   /* 確保它在影片內容的上方 */
+    display: flex;       /* 啟用 Flexbox 佈局 */
+    align-items: center; /* 讓按鈕垂直居中對齊 (如果高度不同時) */
+    gap: 15px;           
+}
+
+/* 按鈕本身樣式 */
+#play-pause-btn {
+    width: 60px;
+    height: 60px;
+    background-color: rgba(0, 0, 0, 0.4); /* 半透明黑色背景 */
+    border: 2px solid white; /* 白色邊框 */
+    border-radius: 50%;      /* 變成圓形 */
+    cursor: pointer;         /* 滑鼠移上去變手形 */
+    outline: none;           /* 移除點擊時的藍色外框 */
+    position: relative;      /* 為了讓裡面的圖示可以絕對定位 */
+    transition: background-color 0.3s; /* 平滑的背景色過渡效果 */
+}
+
+#play-pause-btn:hover {
+    background-color: rgba(0, 0, 0, 0.7); /* 滑鼠懸停時加深背景色 */
+}
+
+/* --- 純 CSS 繪製圖示 --- */
+
+/* 暫停圖示 (兩條直線) */
+.pause-icon {
+    display: block; /* 預設顯示 */
+    width: 4px;
+    height: 20px;
+    background-color: white;
+    position: absolute; /* 相對於按鈕定位 */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); /* 讓圖示完美置中 */
+}
+.pause-icon::before,
+.pause-icon::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 20px;
+    background-color: white;
+    top: 0;
+}
+.pause-icon::before {
+    left: -8px; /* 左邊的直線 */
+}
+.pause-icon::after {
+    left: 8px; /* 右邊的直線 */
+}
+
+/* 播放圖示 (三角形) */
+.play-icon {
+    display: none; /* 預設隱藏 */
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 12px 0 12px 20px; /* CSS 三角形技巧 */
+    border-color: transparent transparent transparent white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-40%, -50%); /* 微調使視覺上置中 */
+}
+
+/* --- 透過 JS class 來切換圖示 --- */
+
+/* 當影片播放時 (按鈕有 .playing class) */
+#play-pause-btn.playing .pause-icon {
+    display: block; /* 顯示暫停圖示 */
+}
+#play-pause-btn.playing .play-icon {
+    display: none; /* 隱藏播放圖示 */
+}
+
+/* 當影片暫停時 (按鈕沒有 .playing class) */
+#play-pause-btn .pause-icon {
+    display: none;
+}
+#play-pause-btn .play-icon {
+    display: block;
+}
+
+/* ===== 新增的聲音按鈕樣式 ===== */
+
+/* 讓兩個按鈕並排顯示 */
+.controls {
+    display: flex;
+    gap: 15px; /* 按鈕之間的間距 */
+}
+
+/* 聲音按鈕樣式 (大部分和播放按鈕共用) */
+#mute-unmute-btn {
+    width: 60px;
+    height: 60px;
+    background-color: rgba(0, 0, 0, 0.4);
+    border: 2px solid white;
+    border-radius: 50%;
+    cursor: pointer;
+    outline: none;
+    position: relative;
+    transition: background-color 0.3s;
+}
+
+#mute-unmute-btn:hover {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+
+/* --- 純 CSS 繪製聲音圖示 --- */
+/* 為了簡化，我們用簡單的文字圖示，您也可以換成 SVG 或圖片 */
+
+/* 找到一個統一的父層級來設定圖示通用樣式 */
+#mute-unmute-btn span {
+    font-size: 24px;
+    color: white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* 有聲圖示 (喇叭) - 我們用 emoji 或文字代替繪圖，更簡單 */
+.volume-on-icon::before {
+    content: '🔊'; /* 喇叭 Emoji */
+}
+
+/* 靜音圖示 (靜音喇叭) */
+.volume-off-icon::before {
+    content: '🔇'; /* 靜音喇叭 Emoji */
+}
+
+
+/* --- 透過 JS class 來切換圖示 --- */
+/* 影片有聲音時 (按鈕有 .unmuted class) */
+#mute-unmute-btn.unmuted .volume-on-icon {
+    display: inline-block;
+}
+#mute-unmute-btn.unmuted .volume-off-icon {
+    display: none;
+}
+
+/* 影片靜音時 (按鈕沒有 .unmuted class) - 這是預設狀態 */
+#mute-unmute-btn .volume-on-icon {
+    display: none;
+}
+#mute-unmute-btn .volume-off-icon {
+    display: inline-block;
+}
